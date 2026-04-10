@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemeentes Noord- & Oost-Nederland — Klantoverzicht</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f4f0; --card: #ffffff; --text: #1a1a1a; --muted: #6b6b6b; --light: #a3a3a3;
+  --border: #e5e3dd; --accent: #2563eb; --accent-bg: #eff6ff; --accent-text: #1e40af;
+  --green: #059669; --green-bg: #ecfdf5; --green-text: #065f46;
+  --red: #dc2626; --red-bg: #fef2f2; --red-text: #991b1b;
+  --amber: #d97706; --amber-bg: #fffbeb; --amber-text: #92400e;
+  --purple: #7c3aed; --purple-bg: #f5f3ff; --purple-text: #5b21b6;
+  --bar-track: #e5e3dd;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'DM Sans', -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 0; line-height: 1.5; }
+.page { max-width: 1080px; margin: 0 auto; padding: 2.5rem 2rem; }
+
+.header { margin-bottom: 2.5rem; }
+.header h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+.header p { font-size: 0.95rem; color: var(--muted); }
+
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 2.5rem; }
+.kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
+.kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.kpi-value { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+.kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+.kpi-accent .kpi-value { color: var(--green); }
+.kpi-warn .kpi-value { color: var(--red); }
+
+.section-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 1rem; font-weight: 600; }
+
+.province-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 2.5rem; }
+.province-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.province-header { padding: 1.25rem 1.5rem 0.75rem; display: flex; justify-content: space-between; align-items: baseline; }
+.province-name { font-size: 1.15rem; font-weight: 700; }
+.province-badge { font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+.badge-green { background: var(--green-bg); color: var(--green-text); }
+.badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+.badge-red { background: var(--red-bg); color: var(--red-text); }
+.badge-blue { background: var(--accent-bg); color: var(--accent-text); }
+
+.gem-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.gem-table th { text-align: left; padding: 8px 1.5rem; font-size: 0.72rem; color: var(--light); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; border-top: 1px solid var(--border); background: #fafaf8; }
+.gem-table th:nth-child(2), .gem-table th:nth-child(3), .gem-table th:nth-child(4) { text-align: right; }
+.gem-table td { padding: 10px 1.5rem; border-top: 1px solid var(--border); }
+.gem-table td:nth-child(2), .gem-table td:nth-child(3), .gem-table td:nth-child(4) { text-align: right; }
+.gem-name { font-weight: 500; }
+.gem-years { color: var(--light); font-size: 0.78rem; }
+.gem-bar { display: inline-block; height: 6px; border-radius: 3px; background: var(--accent); min-width: 4px; }
+.gem-bar-track { display: inline-block; width: 60px; height: 6px; border-radius: 3px; background: var(--bar-track); position: relative; vertical-align: middle; }
+.gem-bar-fill { position: absolute; left: 0; top: 0; height: 6px; border-radius: 3px; background: var(--accent); }
+.highlight-row { background: #fafaf8; }
+
+.empty-province { display: flex; align-items: center; justify-content: center; min-height: 180px; flex-direction: column; gap: 8px; padding: 2rem; }
+.empty-icon { width: 48px; height: 48px; border-radius: 50%; background: var(--red-bg); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--red); font-weight: 700; }
+.empty-text { font-size: 0.95rem; font-weight: 600; color: var(--red-text); }
+.empty-sub { font-size: 0.82rem; color: var(--muted); text-align: center; max-width: 220px; }
+
+.top-client { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; margin-bottom: 2.5rem; display: flex; gap: 2rem; align-items: center; }
+.top-client-avatar { width: 64px; height: 64px; border-radius: 14px; background: var(--purple-bg); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; color: var(--purple-text); flex-shrink: 0; }
+.top-client-info h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 2px; }
+.top-client-info p { font-size: 0.85rem; color: var(--muted); }
+.top-client-stats { display: flex; gap: 2rem; margin-left: auto; }
+.top-stat { text-align: center; }
+.top-stat-val { font-size: 1.4rem; font-weight: 700; color: var(--purple); }
+.top-stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+.insight-box { background: var(--amber-bg); border: 1px solid #fde68a; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 2.5rem; }
+.insight-title { font-size: 0.85rem; font-weight: 600; color: var(--amber-text); margin-bottom: 4px; }
+.insight-text { font-size: 0.88rem; color: var(--amber-text); line-height: 1.6; }
+
+@media (max-width: 768px) {
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .province-grid { grid-template-columns: 1fr; }
+  .top-client { flex-direction: column; align-items: flex-start; }
+  .top-client-stats { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <h1>Gemeentes Noord- & Oost-Nederland</h1>
+    <p>Overzicht klantrelaties per provincie — Overijssel, Gelderland, Drenthe, Groningen, Flevoland & Friesland</p>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi kpi-accent">
+      <div class="kpi-label">Gemeentes als klant</div>
+      <div class="kpi-value">29</div>
+      <div class="kpi-sub">in 4 van 6 provincies</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Totaal projecten</div>
+      <div class="kpi-value">108</div>
+      <div class="kpi-sub">waarvan 94 afgerond</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Totaal offertebedrag</div>
+      <div class="kpi-value">&euro;310K</div>
+      <div class="kpi-sub">gem. &euro;2.870 per project</div>
+    </div>
+    <div class="kpi kpi-warn">
+      <div class="kpi-label">Witte vlekken</div>
+      <div class="kpi-value">Drenthe & Flevoland</div>
+      <div class="kpi-sub">0 gemeentes als klant</div>
+    </div>
+  </div>
+
+  <div class="section-label">Grootste klant in de regio</div>
+  <div class="top-client">
+    <div class="top-client-avatar">D</div>
+    <div class="top-client-info">
+      <h3>Gemeente Deventer</h3>
+      <p>Overijssel &mdash; actief sinds 2024, doorlopend in 2025 en 2026</p>
+    </div>
+    <div class="top-client-stats">
+      <div class="top-stat"><div class="top-stat-val">35</div><div class="top-stat-label">Projecten</div></div>
+      <div class="top-stat"><div class="top-stat-val">&euro;84K</div><div class="top-stat-label">Offertebedrag</div></div>
+      <div class="top-stat"><div class="top-stat-val">91%</div><div class="top-stat-label">Afgerond</div></div>
+    </div>
+  </div>
+
+  <div class="insight-box">
+    <div class="insight-title">Kans: Drenthe & Flevoland zijn volledig onbenut</div>
+    <div class="insight-text">Er zijn 12 gemeentes in Drenthe en 6 in Flevoland waar we geen enkele relatie hebben. Gezien de sterke groei van Overheid als sector (+48% in 2025), liggen hier kansen voor acquisitie. Vergelijkbare gemeentes in Overijssel en Gelderland leveren gemiddeld &euro;2.870 per project op.</div>
+  </div>
+
+  <div class="section-label">Per provincie</div>
+  <div class="province-grid">
+
+    <div class="province-card">
+      <div class="province-header">
+        <span class="province-name">Gelderland</span>
+        <span class="province-badge badge-green">17 gemeentes</span>
+      </div>
+      <table class="gem-table">
+        <tr><th>Gemeente</th><th>Projecten</th><th>Offertebedrag</th><th>Actief</th></tr>
+        <tr class="highlight-row"><td class="gem-name">Zevenaar</td><td>7</td><td>&euro;60.325</td><td class="gem-years">2024–2025</td></tr>
+        <tr><td class="gem-name">Apeldoorn</td><td>5</td><td>&euro;15.090</td><td class="gem-years">2024–2026</td></tr>
+        <tr><td class="gem-name">Ede</td><td>5</td><td>&euro;14.095</td><td class="gem-years">2024–2026</td></tr>
+        <tr><td class="gem-name">Wageningen</td><td>4</td><td>&euro;14.955</td><td class="gem-years">2021–2024</td></tr>
+        <tr><td class="gem-name">Tiel</td><td>3</td><td>&euro;8.730</td><td class="gem-years">2021–2025</td></tr>
+        <tr><td class="gem-name">Doesburg</td><td>3</td><td>&euro;610</td><td class="gem-years">2021–2023</td></tr>
+        <tr><td class="gem-name">Neder-Betuwe</td><td>3</td><td>&euro;6.750</td><td class="gem-years">2022–2026</td></tr>
+        <tr><td class="gem-name">Barneveld</td><td>3</td><td>&euro;7.640</td><td class="gem-years">2023–2025</td></tr>
+        <tr><td class="gem-name">Berg en Dal</td><td>3</td><td>&euro;8.720</td><td class="gem-years">2026</td></tr>
+        <tr><td style="color:var(--muted);">Overbetuwe</td><td style="color:var(--muted);">1</td><td style="color:var(--muted);">&euro;11.925</td><td class="gem-years">2024</td></tr>
+        <tr><td style="color:var(--muted);">Westervoort</td><td style="color:var(--muted);">1</td><td style="color:var(--muted);">&euro;2.900</td><td class="gem-years">2024</td></tr>
+        <tr><td style="color:var(--muted);">Putten</td><td style="color:var(--muted);">1</td><td style="color:var(--muted);">&euro;1.275</td><td class="gem-years">2021</td></tr>
+        <tr><td style="color:var(--muted);">Elburg</td><td style="color:var(--muted);">1</td><td style="color:var(--muted);">&euro;1.375</td><td class="gem-years">2025</td></tr>
+        <tr><td style="color:var(--muted);">Montferland</td><td style="color:var(--muted);">1</td><td style="color:var(--muted);">&euro;1.150</td><td class="gem-years">2025</td></tr>
+        <tr><td style="color:var(--muted);">Duiven</td><td style="color:var(--muted);">1</td><td style="color:var(--muted);">&euro;1.100</td><td class="gem-years">2022</td></tr>
+        <tr><td style="color:var(--muted);">Scherpenzeel</td><td style="color:var(--muted);">1</td><td style="color:var(--muted);">&euro;875</td><td class="gem-years">2025</td></tr>
+        <tr><td style="color:var(--muted);">Arnhem</td><td style="color:var(--muted);">1</td><td style="color:var(--muted);">&euro;650</td><td class="gem-years">2021</td></tr>
+      </table>
+    </div>
+
+    <div class="province-card">
+      <div class="province-header">
+        <span class="province-name">Overijssel</span>
+        <span class="province-badge badge-blue">6 gemeentes</span>
+      </div>
+      <table class="gem-table">
+        <tr><th>Gemeente</th><th>Projecten</th><th>Offertebedrag</th><th>Actief</th></tr>
+        <tr class="highlight-row"><td class="gem-name">Deventer</td><td>35</td><td>&euro;83.920</td><td class="gem-years">2024–2026</td></tr>
+        <tr><td class="gem-name">Olst-Wijhe</td><td>8</td><td>&euro;21.450</td><td class="gem-years">2024–2025</td></tr>
+        <tr><td class="gem-name">Almelo</td><td>5</td><td>&euro;10.955</td><td class="gem-years">2021–2024</td></tr>
+        <tr><td class="gem-name">Twenterand</td><td>3</td><td>&euro;3.177</td><td class="gem-years">2024–2025</td></tr>
+        <tr><td class="gem-name">Zwolle</td><td>2</td><td>&euro;8.275</td><td class="gem-years">2024–2025</td></tr>
+        <tr><td style="color:var(--muted);">Hardenberg</td><td style="color:var(--muted);">1</td><td style="color:var(--muted);">&euro;2.000</td><td class="gem-years">2021</td></tr>
+      </table>
+
+      <div style="padding:1.5rem;">
+        <div class="section-label" style="margin-bottom:0.75rem;">Friesland <span class="province-badge badge-amber" style="margin-left:6px;">4 gemeentes</span></div>
+        <table class="gem-table" style="margin: 0 -1.5rem; width: calc(100% + 3rem);">
+          <tr><th>Gemeente</th><th>Projecten</th><th>Offertebedrag</th><th>Actief</th></tr>
+          <tr><td class="gem-name">Heerenveen</td><td>4</td><td>&euro;9.890</td><td class="gem-years">2021–2025</td></tr>
+          <tr><td class="gem-name">Leeuwarden</td><td>2</td><td>&euro;1.975</td><td class="gem-years">2022–2026</td></tr>
+          <tr><td style="color:var(--muted);">De Fryske Marren</td><td style="color:var(--muted);">1</td><td style="color:var(--muted);">&euro;3.030</td><td class="gem-years">2021</td></tr>
+          <tr><td style="color:var(--muted);">Noardeast-Frysl&acirc;n</td><td style="color:var(--muted);">1</td><td style="color:var(--muted);">&euro;750</td><td class="gem-years">2025</td></tr>
+        </table>
+      </div>
+
+      <div style="padding:0 1.5rem 1.5rem;">
+        <div class="section-label" style="margin-bottom:0.75rem;">Groningen <span class="province-badge badge-amber" style="margin-left:6px;">2 gemeentes</span></div>
+        <table class="gem-table" style="margin: 0 -1.5rem; width: calc(100% + 3rem);">
+          <tr><th>Gemeente</th><th>Projecten</th><th>Offertebedrag</th><th>Actief</th></tr>
+          <tr><td class="gem-name">Midden-Groningen</td><td>4</td><td>&euro;6.815</td><td class="gem-years">2021–2024</td></tr>
+          <tr><td class="gem-name">Groningen</td><td>2</td><td>&euro;0</td><td class="gem-years">2024–2025</td></tr>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-label">Witte vlekken — geen klantrelaties</div>
+  <div class="province-grid" style="margin-bottom:1rem;">
+    <div class="province-card">
+      <div class="province-header">
+        <span class="province-name">Drenthe</span>
+        <span class="province-badge badge-red">0 gemeentes</span>
+      </div>
+      <div class="empty-province">
+        <div class="empty-icon">!</div>
+        <div class="empty-text">Geen relaties</div>
+        <div class="empty-sub">12 gemeentes in Drenthe: Assen, Emmen, Hoogeveen, Meppel, Coevorden, Borger-Odoorn, De Wolden, Midden-Drenthe, Noordenveld, Tynaarlo, Westerveld, Aa en Hunze</div>
+      </div>
+    </div>
+    <div class="province-card">
+      <div class="province-header">
+        <span class="province-name">Flevoland</span>
+        <span class="province-badge badge-red">0 gemeentes</span>
+      </div>
+      <div class="empty-province">
+        <div class="empty-icon">!</div>
+        <div class="empty-text">Geen relaties</div>
+        <div class="empty-sub">6 gemeentes in Flevoland: Almere, Lelystad, Dronten, Noordoostpolder, Urk, Zeewolde</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:2rem 0 1rem;font-size:0.75rem;color:var(--light);">
+    Bron: Projectenexport 9 april 2026 &mdash; alle statussen
+  </div>
+
+</div>
+</body>
+</html>
